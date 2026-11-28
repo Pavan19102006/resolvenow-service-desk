@@ -14,7 +14,6 @@ import {
   ChevronDown,
   Briefcase,
   Shield,
-  ShieldCheck,
   UserCheck
 } from 'lucide-react';
 import { getBaseUrl, setBaseUrl, DEFAULT_CLOUD_URL, DEFAULT_LOCAL_URL, api } from '../services/api';
@@ -138,23 +137,6 @@ export default function Sidebar({
                 : role === 'STAFF'
                 ? `${user?.department || 'Dept'} KPIs`
                 : 'System Analytics'}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('unit-tests')}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-              activeTab === 'unit-tests'
-                ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A] shadow-sm'
-                : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]/50'
-            }`}
-          >
-            <div className="flex items-center space-x-2.5">
-              <ShieldCheck className={`w-4 h-4 ${activeTab === 'unit-tests' ? 'text-[#8B5CF6]' : 'text-[#71717A]'}`} />
-              <span>Unit Test Suite</span>
-            </div>
-            <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 font-semibold">
-              100%
             </span>
           </button>
 

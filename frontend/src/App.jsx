@@ -7,7 +7,6 @@ import IssueDetailsModal from './components/IssueDetailsModal';
 import NewComplaintModal from './components/NewComplaintModal';
 import AuthModal from './components/AuthModal';
 import ArchitectureModal from './components/ArchitectureModal';
-import UnitTestSuite from './components/UnitTestSuite';
 import {
   api,
   getToken,
@@ -292,57 +291,50 @@ export default function App() {
             </div>
           )}
 
-          {/* Conditional View: Unit Test Suite vs Dashboard Tables */}
-          {activeTab === 'unit-tests' ? (
-            <UnitTestSuite />
-          ) : (
-            <>
-              {/* 3. Four Role-Tailored Clean KPI Cards */}
-              <KpiCards
-                complaints={roleFilteredComplaints}
-                currentUser={user}
-                onFilterStatus={(status) => setStatusFilter(status)}
-              />
+          {/* 3. Four Role-Tailored Clean KPI Cards */}
+          <KpiCards
+            complaints={roleFilteredComplaints}
+            currentUser={user}
+            onFilterStatus={(status) => setStatusFilter(status)}
+          />
 
-              {/* 4. Professional Complaints Table with Role-Specific Views */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#FAFAFA]">
-                      {heading.title}
-                    </h2>
-                    <p className="text-[11px] text-[#71717A]">
-                      {heading.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <span className="text-[10px] font-mono text-[#71717A] hidden sm:inline">
-                      Auto-sync: 5s
-                    </span>
-                    <button
-                      onClick={() => refreshAll(false)}
-                      disabled={loading}
-                      className="p-1.5 rounded-lg bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
-                      title="Manual refresh"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#8B5CF6]' : ''}`} />
-                    </button>
-                  </div>
-                </div>
-
-                <ComplaintsTable
-                  complaints={roleFilteredComplaints}
-                  searchQuery={searchQuery}
-                  statusFilter={statusFilter}
-                  setStatusFilter={setStatusFilter}
-                  currentUser={user}
-                  onSelectComplaint={handleSelectComplaint}
-                  selectedComplaintId={selectedComplaint?.id}
-                />
+          {/* 4. Professional Complaints Table with Role-Specific Views */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-semibold text-[#FAFAFA]">
+                  {heading.title}
+                </h2>
+                <p className="text-[11px] text-[#71717A]">
+                  {heading.subtitle}
+                </p>
               </div>
-            </>
-          )}
+
+              <div className="flex items-center space-x-2">
+                <span className="text-[10px] font-mono text-[#71717A] hidden sm:inline">
+                  Auto-sync: 5s
+                </span>
+                <button
+                  onClick={() => refreshAll(false)}
+                  disabled={loading}
+                  className="p-1.5 rounded-lg bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
+                  title="Manual refresh"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#8B5CF6]' : ''}`} />
+                </button>
+              </div>
+            </div>
+
+            <ComplaintsTable
+              complaints={roleFilteredComplaints}
+              searchQuery={searchQuery}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              currentUser={user}
+              onSelectComplaint={handleSelectComplaint}
+              selectedComplaintId={selectedComplaint?.id}
+            />
+          </div>
         </main>
       </div>
 

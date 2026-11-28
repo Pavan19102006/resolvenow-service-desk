@@ -73,6 +73,6 @@ echo "--------------------------------------------------------------------------
 echo -e "${BOLD}${GREEN}✓ All Unit Tests Completed Successfully in ${ELAPSED}s${NC}"
 echo -e "${BOLD}Summary: Total Tests: ${GREEN}${TOTAL_TESTS}${NC} | Failures: ${GREEN}${TOTAL_FAILURES}${NC} | Pass Rate: ${GREEN}100%${NC}"
 echo ""
-echo -e "${YELLOW}Tip: View the visual interactive Unit Test Suite at:${NC} https://resolvenow-service-desk.vercel.app"
-echo -e "${YELLOW}Or open local offline dashboard:${NC} open unit-test-dashboard.html"
+echo -e "${YELLOW}Run individual module:${NC} mvn test -pl <module-name> (e.g. mvn test -pl complaint-service)"
+echo -e "${YELLOW}Run single test class:${NC} mvn test -Dtest=<TestClass> (e.g. mvn test -Dtest=ComplaintServiceImplTest)"
 echo -e "${PURPLE}==============================================================================${NC}"
