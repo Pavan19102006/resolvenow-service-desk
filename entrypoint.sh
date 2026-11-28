@@ -4,7 +4,15 @@ echo "=================================================="
 echo "Starting ResolveNow Microservices Platform on Render"
 echo "=================================================="
 
-# Parse Render DATABASE_URL into standard Spring DataSource properties
+# Default to Neon Serverless PostgreSQL (permanent cloud database)
+NEON_URL="postgresql://neondb_owner:npg_GYAHu6Qwi4dF@ep-nameless-sunset-b3mpvif9-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
+if [ -z "$DATABASE_URL" ] || echo "$DATABASE_URL" | grep -q "dpg-"; then
+    echo "Directing to Neon Serverless PostgreSQL..."
+    DATABASE_URL="$NEON_URL"
+fi
+
+# Parse PostgreSQL DATABASE_URL into standard Spring DataSource properties
 if [ -n "$DATABASE_URL" ]; then
     echo "Parsing PostgreSQL DATABASE_URL..."
     NO_PROTO="${DATABASE_URL#*://}"
@@ -16,6 +24,15 @@ if [ -n "$DATABASE_URL" ]; then
 
     DB_HOST="${HOST_DB%%/*}"
     DB_NAME="${HOST_DB#*/}"
+
+    # Ensure sslmode=require for cloud databases like Neon
+    if ! echo "$DB_NAME" | grep -q "sslmode="; then
+        if echo "$DB_NAME" | grep -q "\?"; then
+            DB_NAME="${DB_NAME}&sslmode=require"
+        else
+            DB_NAME="${DB_NAME}?sslmode=require"
+        fi
+    fi
 
     export SPRING_DATASOURCE_URL="jdbc:postgresql://${DB_HOST}/${DB_NAME}"
     export SPRING_DATASOURCE_USERNAME="${DB_USER}"
