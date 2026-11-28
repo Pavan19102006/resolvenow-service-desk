@@ -17,7 +17,8 @@ import {
   ChevronRight,
   UserCheck,
   AlertTriangle,
-  RotateCcw
+  RotateCcw,
+  Trash2
 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -89,17 +90,42 @@ export default function IssueDetailsModal({
   };
 
   // Staff/Admin escalate
-  const handleEscalate = () => {
-    setNotes((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        author: currentUser?.username || 'Staff-Agent',
-        time: 'Just now',
-        text: `Escalated ticket to ESCALATION team for priority handling.`
-      }
-    ]);
-    handleUpdateStatus('IN_PROGRESS');
+  const handleEscalate = async () => {
+    try {
+      setUpdating(true);
+      await api.complaints.escalate(complaint.id, 'Escalated to Tier-2 Escalations department for priority resolution');
+      setNotes((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          author: currentUser?.username || 'System Engine',
+          time: 'Just now',
+          text: `⚡ Automated SLA Escalation triggered: Reassigned to ESCALATION department with CRITICAL priority.`
+        }
+      ]);
+      if (onStatusUpdated) onStatusUpdated(complaint.id, 'IN_PROGRESS');
+      alert('Ticket successfully escalated to Tier-2 ESCALATION queue!');
+    } catch (err) {
+      alert(`Escalation failed: ${err.message}`);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  // Delete / Withdraw Ticket (CRUD DELETE)
+  const handleDeleteTicket = async () => {
+    if (!window.confirm(`Are you sure you want to permanently delete Ticket #${complaint.id}?`)) return;
+    try {
+      setUpdating(true);
+      await api.complaints.delete(complaint.id);
+      alert(`Ticket #${complaint.id} deleted successfully.`);
+      onClose();
+      if (onStatusUpdated) onStatusUpdated(complaint.id, 'DELETED');
+    } catch (err) {
+      alert(`Delete failed: ${err.message}`);
+    } finally {
+      setUpdating(false);
+    }
   };
 
   const handleAddNote = (e) => {
@@ -291,6 +317,56 @@ export default function IssueDetailsModal({
                   </div>
                 </div>
 
+                {/* Advanced Domain Feature: SLA & Escalation Intelligence */}
+                <div className="p-3.5 rounded-xl bg-[#111113] border border-[#27272A] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#FAFAFA] flex items-center space-x-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                      <span>SLA & Escalation Intelligence</span>
+                    </span>
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold uppercase ${
+                        complaint.slaStatus === 'BREACHED'
+                          ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                          : complaint.slaStatus === 'WARNING'
+                          ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                          : complaint.slaStatus === 'RESOLVED'
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                          : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                      }`}
+                    >
+                      {complaint.slaStatus || 'HEALTHY SLA'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="p-2 rounded-lg bg-[#18181B] border border-[#27272A]">
+                      <span className="text-[10px] text-[#71717A] block">Time Remaining</span>
+                      <span className="font-mono text-xs text-[#FAFAFA]">
+                        {complaint.slaRemainingMinutes != null
+                          ? complaint.slaRemainingMinutes < 0
+                            ? `Breached (${Math.abs(Math.round(complaint.slaRemainingMinutes / 60))}h)`
+                            : `${Math.round(complaint.slaRemainingMinutes / 60)}h left`
+                          : 'Within SLA limit'}
+                      </span>
+                    </div>
+
+                    <div className="p-2 rounded-lg bg-[#18181B] border border-[#27272A]">
+                      <span className="text-[10px] text-[#71717A] block">Urgency AI Score</span>
+                      <span className="font-mono text-xs text-[#8B5CF6]">
+                        {complaint.urgencyScore ? `${complaint.urgencyScore}/10 NLP Urgency` : '6/10 Normal'}
+                      </span>
+                    </div>
+
+                    <div className="p-2 rounded-lg bg-[#18181B] border border-[#27272A]">
+                      <span className="text-[10px] text-[#71717A] block">Escalation Status</span>
+                      <span className={`font-mono text-xs ${complaint.escalated ? 'text-rose-400 font-bold' : 'text-[#A1A1AA]'}`}>
+                        {complaint.escalated ? '⚡ Tier-2 Escalated' : 'Standard Queue'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Quick Role Actions Banner */}
                 <div className="p-4 rounded-xl bg-[#111113] border border-[#27272A] space-y-3">
                   <div className="flex items-center justify-between">
@@ -327,6 +403,15 @@ export default function IssueDetailsModal({
                           <span>This ticket has been marked resolved. Thank you!</span>
                         </span>
                       )}
+
+                      <button
+                        disabled={updating}
+                        onClick={handleDeleteTicket}
+                        className="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 text-xs font-medium flex items-center space-x-1.5 transition-colors ml-auto"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Withdraw Ticket</span>
+                      </button>
                     </div>
                   )}
 
@@ -359,6 +444,15 @@ export default function IssueDetailsModal({
                         <AlertTriangle className="w-3.5 h-3.5" />
                         <span>Escalate to Tier 2</span>
                       </button>
+
+                      <button
+                        disabled={updating}
+                        onClick={handleDeleteTicket}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#18181B] border border-[#27272A] text-zinc-400 hover:text-rose-400 text-xs font-medium flex items-center space-x-1 transition-colors ml-auto"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
                     </div>
                   )}
 
@@ -385,6 +479,22 @@ export default function IssueDetailsModal({
                         className="px-2.5 py-1.5 rounded-lg bg-[#18181B] border border-[#27272A] text-emerald-400 hover:bg-[#27272A] text-xs font-medium transition-colors"
                       >
                         Force Resolved
+                      </button>
+                      <button
+                        disabled={updating}
+                        onClick={handleEscalate}
+                        className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 text-xs font-medium flex items-center space-x-1 transition-colors"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        <span>Escalate</span>
+                      </button>
+                      <button
+                        disabled={updating}
+                        onClick={handleDeleteTicket}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#18181B] border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 text-xs font-medium flex items-center space-x-1 transition-colors ml-auto"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
                       </button>
                     </div>
                   )}

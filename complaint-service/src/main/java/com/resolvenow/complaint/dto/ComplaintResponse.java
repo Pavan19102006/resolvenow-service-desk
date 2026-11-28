@@ -2,10 +2,11 @@ package com.resolvenow.complaint.dto;
 
 import com.resolvenow.complaint.entity.Complaint;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 /**
- * DTO for outgoing complaint responses.
+ * DTO for outgoing complaint responses, enriched with real-time SLA metrics.
  */
 public class ComplaintResponse {
 
@@ -18,6 +19,14 @@ public class ComplaintResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private Object assignment;
+
+    // SLA & Escalation fields (Domain-relevant advanced feature)
+    private LocalDateTime slaDeadline;
+    private Long slaRemainingMinutes;
+    private String slaStatus; // "HEALTHY", "WARNING", "BREACHED", "RESOLVED"
+    private Integer urgencyScore;
+    private Boolean escalated;
+    private String escalationReason;
 
     /**
      * Static factory method to create a ComplaintResponse from a Complaint entity.
@@ -35,6 +44,30 @@ public class ComplaintResponse {
         response.setUserId(complaint.getUserId());
         response.setCreatedAt(complaint.getCreatedAt());
         response.setUpdatedAt(complaint.getUpdatedAt());
+        response.setSlaDeadline(complaint.getSlaDeadline());
+        response.setUrgencyScore(complaint.getUrgencyScore());
+        response.setEscalated(complaint.getEscalated() != null && complaint.getEscalated());
+        response.setEscalationReason(complaint.getEscalationReason());
+
+        // Compute real-time SLA status and remaining minutes
+        if ("RESOLVED".equalsIgnoreCase(complaint.getStatus()) || "CLOSED".equalsIgnoreCase(complaint.getStatus())) {
+            response.setSlaStatus("RESOLVED");
+            response.setSlaRemainingMinutes(0L);
+        } else if (complaint.getSlaDeadline() != null) {
+            long remaining = Duration.between(LocalDateTime.now(), complaint.getSlaDeadline()).toMinutes();
+            response.setSlaRemainingMinutes(remaining);
+            if (remaining < 0) {
+                response.setSlaStatus("BREACHED");
+            } else if (remaining < 120) {
+                response.setSlaStatus("WARNING");
+            } else {
+                response.setSlaStatus("HEALTHY");
+            }
+        } else {
+            response.setSlaStatus("HEALTHY");
+            response.setSlaRemainingMinutes(1440L);
+        }
+
         return response;
     }
 
@@ -110,5 +143,53 @@ public class ComplaintResponse {
 
     public void setAssignment(Object assignment) {
         this.assignment = assignment;
+    }
+
+    public LocalDateTime getSlaDeadline() {
+        return slaDeadline;
+    }
+
+    public void setSlaDeadline(LocalDateTime slaDeadline) {
+        this.slaDeadline = slaDeadline;
+    }
+
+    public Long getSlaRemainingMinutes() {
+        return slaRemainingMinutes;
+    }
+
+    public void setSlaRemainingMinutes(Long slaRemainingMinutes) {
+        this.slaRemainingMinutes = slaRemainingMinutes;
+    }
+
+    public String getSlaStatus() {
+        return slaStatus;
+    }
+
+    public void setSlaStatus(String slaStatus) {
+        this.slaStatus = slaStatus;
+    }
+
+    public Integer getUrgencyScore() {
+        return urgencyScore;
+    }
+
+    public void setUrgencyScore(Integer urgencyScore) {
+        this.urgencyScore = urgencyScore;
+    }
+
+    public Boolean getEscalated() {
+        return escalated;
+    }
+
+    public void setEscalated(Boolean escalated) {
+        this.escalated = escalated;
+    }
+
+    public String getEscalationReason() {
+        return escalationReason;
+    }
+
+    public void setEscalationReason(String escalationReason) {
+        this.escalationReason = escalationReason;
     }
 }

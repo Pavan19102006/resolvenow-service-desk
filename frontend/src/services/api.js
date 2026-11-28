@@ -164,6 +164,14 @@ export const api = {
     updateStatus: (id, status) =>
       request(`/complaints/${id}/status?status=${encodeURIComponent(status)}`, {
         method: 'PUT'
+      }),
+    escalate: (id, reason) =>
+      request(`/complaints/${id}/escalate?reason=${encodeURIComponent(reason || 'Automated SLA Escalation')}`, {
+        method: 'PUT'
+      }),
+    delete: (id) =>
+      request(`/complaints/${id}`, {
+        method: 'DELETE'
       })
   },
 

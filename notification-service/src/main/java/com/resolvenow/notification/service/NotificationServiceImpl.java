@@ -76,4 +76,11 @@ public class NotificationServiceImpl {
         notificationRepository.saveAll(unread);
         log.info("Marked {} notifications as read for user {}", unread.size(), userId);
     }
+
+    public void deleteNotification(Long id) {
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found with id: " + id));
+        notificationRepository.delete(notification);
+        log.info("Deleted notification with id: {}", id);
+    }
 }

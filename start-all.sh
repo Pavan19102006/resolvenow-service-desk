@@ -10,6 +10,7 @@ else
 fi
 
 JAVA_OPTS="-Djava.net.preferIPv4Stack=true"
+export EUREKA_SERVER_URL="http://127.0.0.1:8761/eureka/"
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 LOG_DIR="$DIR/logs"
@@ -17,6 +18,7 @@ mkdir -p "$LOG_DIR"
 
 echo "Using Java: $($JAVA_CMD -version 2>&1 | head -n 1)"
 echo "JVM Options: $JAVA_OPTS"
+echo "Eureka URL:  $EUREKA_SERVER_URL"
 echo "Logs directory: $LOG_DIR"
 
 echo "----------------------------------------"
@@ -27,7 +29,7 @@ echo $! > "$LOG_DIR/eureka-server.pid"
 # Wait for Eureka to start
 echo "Waiting for Eureka Server to initialize..."
 for i in {1..30}; do
-    if curl -s http://localhost:8761/eureka/apps > /dev/null 2>&1; then
+    if curl -s http://127.0.0.1:8761/eureka/apps > /dev/null 2>&1; then
         echo "Eureka Server is UP!"
         break
     fi

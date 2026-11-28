@@ -223,4 +223,53 @@ class ComplaintControllerTest {
                     .andExpect(status().isNotFound());
         }
     }
+
+    @Nested
+    @DisplayName("PUT /complaints/{id}/escalate")
+    class EscalateComplaintTests {
+
+        @Test
+        @DisplayName("Should escalate complaint and re-route to ESCALATION")
+        void escalateComplaint_Success() throws Exception {
+            when(complaintRepository.findById(1L)).thenReturn(Optional.of(sampleComplaint));
+            when(complaintRepository.save(any(Complaint.class))).thenReturn(sampleComplaint);
+
+            mockMvc.perform(put("/complaints/1/escalate").param("reason", "Customer SLA breached"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(1));
+        }
+
+        @Test
+        @DisplayName("Should return 404 when escalating non-existent complaint")
+        void escalateComplaint_NotFound() throws Exception {
+            when(complaintRepository.findById(999L)).thenReturn(Optional.empty());
+
+            mockMvc.perform(put("/complaints/999/escalate"))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
+    @DisplayName("DELETE /complaints/{id}")
+    class DeleteComplaintTests {
+
+        @Test
+        @DisplayName("Should delete complaint successfully and return 204")
+        void deleteComplaint_Success() throws Exception {
+            when(complaintRepository.findById(1L)).thenReturn(Optional.of(sampleComplaint));
+            doNothing().when(complaintRepository).delete(sampleComplaint);
+
+            mockMvc.perform(delete("/complaints/1"))
+                    .andExpect(status().isNoContent());
+        }
+
+        @Test
+        @DisplayName("Should return 404 when deleting non-existent complaint")
+        void deleteComplaint_NotFound() throws Exception {
+            when(complaintRepository.findById(999L)).thenReturn(Optional.empty());
+
+            mockMvc.perform(delete("/complaints/999"))
+                    .andExpect(status().isNotFound());
+        }
+    }
 }

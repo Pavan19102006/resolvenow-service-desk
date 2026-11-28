@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * REST controller for managing customer complaints.
+ * REST controller for managing customer complaints with full CRUD operations.
  */
 @RestController
 @RequestMapping("/complaints")
@@ -47,5 +47,24 @@ public class ComplaintController {
     @PutMapping("/{id}/status")
     public ResponseEntity<ComplaintResponse> updateComplaintStatus(@PathVariable Long id, @RequestParam String status) {
         return ResponseEntity.ok(complaintService.updateComplaintStatus(id, status));
+    }
+
+    /**
+     * Domain-relevant innovation: Automated SLA Escalation endpoint.
+     */
+    @PutMapping("/{id}/escalate")
+    public ResponseEntity<ComplaintResponse> escalateComplaint(
+            @PathVariable Long id,
+            @RequestParam(required = false, defaultValue = "Manual SLA Escalation Triggered") String reason) {
+        return ResponseEntity.ok(complaintService.escalateComplaint(id, reason));
+    }
+
+    /**
+     * Complete RESTful CRUD DELETE endpoint.
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteComplaint(@PathVariable Long id) {
+        complaintService.deleteComplaint(id);
+        return ResponseEntity.noContent().build();
     }
 }

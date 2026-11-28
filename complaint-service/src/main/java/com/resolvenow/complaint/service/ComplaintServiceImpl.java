@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 /**
  * Service implementation for managing customer complaints.
- * Integrates with the Assignment Service for automatic complaint assignment.
+ * Integrates with the Assignment Service for automatic complaint assignment and SLA escalation.
  */
 @Service
 public class ComplaintServiceImpl {
@@ -96,9 +96,49 @@ public class ComplaintServiceImpl {
         return ComplaintResponse.fromEntity(updatedComplaint);
     }
 
+    /**
+     * Escalates a complaint due to SLA breach or critical priority.
+     * Flags as escalated, elevates priority to CRITICAL, and re-routes to ESCALATION team.
+     */
+    public ComplaintResponse escalateComplaint(Long id, String reason) {
+        Complaint complaint = complaintRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Complaint not found with id: " + id));
+
+        complaint.setEscalated(true);
+        complaint.setEscalationReason(reason != null && !reason.isBlank() ? reason : "Automated SLA breach escalation");
+        complaint.setPriority("CRITICAL");
+        complaint.setUpdatedAt(LocalDateTime.now());
+        Complaint saved = complaintRepository.save(complaint);
+
+        // Re-route to ESCALATION department
+        try {
+            AssignmentRequest assignmentRequest = new AssignmentRequest();
+            assignmentRequest.setComplaintId(saved.getId());
+            assignmentRequest.setPriority("CRITICAL");
+            assignmentRequest.setDepartment("ESCALATION");
+
+            restTemplate.postForObject(assignmentServiceUrl, assignmentRequest, Object.class);
+            log.info("Complaint #{} escalated and re-routed to ESCALATION department", saved.getId());
+        } catch (Exception e) {
+            log.warn("Failed to notify assignment service for escalation of complaint #{}: {}", saved.getId(), e.getMessage());
+        }
+
+        return ComplaintResponse.fromEntity(saved);
+    }
+
+    /**
+     * Deletes a complaint (Complete REST CRUD DELETE operation).
+     */
+    public void deleteComplaint(Long id) {
+        Complaint complaint = complaintRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Complaint not found with id: " + id));
+        complaintRepository.delete(complaint);
+        log.info("Complaint #{} deleted successfully", id);
+    }
+
     private String determineDepartment(String priority) {
         return switch (priority.toUpperCase()) {
-            case "HIGH" -> "ESCALATION";
+            case "HIGH", "CRITICAL" -> "ESCALATION";
             case "LOW" -> "SELF_SERVICE";
             default -> "GENERAL_SUPPORT";
         };

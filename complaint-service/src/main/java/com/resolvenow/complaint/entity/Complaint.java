@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * JPA entity representing a customer complaint.
+ * Enhanced with SLA deadline tracking, Urgency AI scoring, and Escalation flags.
  */
 @Entity
 @Table(name = "complaints")
@@ -25,7 +26,7 @@ public class Complaint {
     @Column(nullable = false)
     private String title;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 2000)
     private String description;
 
     @Column(nullable = false)
@@ -37,6 +38,18 @@ public class Complaint {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @Column(name = "sla_deadline")
+    private LocalDateTime slaDeadline;
+
+    @Column(name = "urgency_score")
+    private Integer urgencyScore = 5;
+
+    @Column(name = "is_escalated")
+    private Boolean escalated = false;
+
+    @Column(name = "escalation_reason")
+    private String escalationReason;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -44,12 +57,37 @@ public class Complaint {
     private LocalDateTime updatedAt;
 
     /**
-     * Sets the createdAt and updatedAt timestamps before initial persistence.
+     * Sets the createdAt, updatedAt, SLA deadline, and urgency score before initial persistence.
      */
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+
+        // Calculate SLA deadline based on priority if not already set
+        if (this.slaDeadline == null) {
+            String p = this.priority != null ? this.priority.toUpperCase() : "MEDIUM";
+            this.slaDeadline = switch (p) {
+                case "CRITICAL" -> this.createdAt.plusHours(2);
+                case "HIGH" -> this.createdAt.plusHours(4);
+                case "MEDIUM" -> this.createdAt.plusHours(24);
+                default -> this.createdAt.plusHours(48);
+            };
+        }
+
+        // Urgency NLP Keyword Heuristic
+        if (this.urgencyScore == null || this.urgencyScore == 5) {
+            int score = 5;
+            String text = ((this.title != null ? this.title : "") + " " + (this.description != null ? this.description : "")).toLowerCase();
+            if (text.contains("outage") || text.contains("fatal") || text.contains("emergency") || text.contains("crash") || text.contains("down")) {
+                score = 10;
+            } else if (text.contains("urgent") || text.contains("critical") || text.contains("fail") || text.contains("payment") || text.contains("breach")) {
+                score = 8;
+            } else if (text.contains("slow") || text.contains("bug") || text.contains("issue") || text.contains("error")) {
+                score = 6;
+            }
+            this.urgencyScore = score;
+        }
     }
 
     /**
@@ -108,6 +146,38 @@ public class Complaint {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public LocalDateTime getSlaDeadline() {
+        return slaDeadline;
+    }
+
+    public void setSlaDeadline(LocalDateTime slaDeadline) {
+        this.slaDeadline = slaDeadline;
+    }
+
+    public Integer getUrgencyScore() {
+        return urgencyScore;
+    }
+
+    public void setUrgencyScore(Integer urgencyScore) {
+        this.urgencyScore = urgencyScore;
+    }
+
+    public Boolean getEscalated() {
+        return escalated;
+    }
+
+    public void setEscalated(Boolean escalated) {
+        this.escalated = escalated;
+    }
+
+    public String getEscalationReason() {
+        return escalationReason;
+    }
+
+    public void setEscalationReason(String escalationReason) {
+        this.escalationReason = escalationReason;
     }
 
     public LocalDateTime getCreatedAt() {

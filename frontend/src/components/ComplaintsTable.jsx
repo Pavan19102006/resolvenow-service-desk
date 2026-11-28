@@ -277,9 +277,22 @@ export default function ComplaintsTable({
                       </div>
                     </td>
 
-                    {/* Priority */}
+                    {/* Priority & SLA */}
                     <td className="py-3 px-4">
                       {getSmallPriorityBadge(ticket.priority)}
+                      {ticket.escalated ? (
+                        <div className="mt-1">
+                          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                            ⚡ Escalated
+                          </span>
+                        </div>
+                      ) : ticket.slaStatus === 'BREACHED' ? (
+                        <div className="mt-1">
+                          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                            🚨 SLA Breached
+                          </span>
+                        </div>
+                      ) : null}
                     </td>
 
                     {/* Department & Agent */}

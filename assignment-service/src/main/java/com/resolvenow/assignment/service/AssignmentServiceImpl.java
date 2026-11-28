@@ -107,4 +107,11 @@ public class AssignmentServiceImpl {
 
         return AssignmentResponse.fromEntity(saved);
     }
+
+    public void deleteAssignment(Long id) {
+        Assignment assignment = assignmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Assignment not found with id: " + id));
+        assignmentRepository.delete(assignment);
+        log.info("Assignment #{} deleted successfully", id);
+    }
 }

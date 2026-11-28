@@ -19,7 +19,9 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -140,5 +142,24 @@ class NotificationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.read").value(true));
+    }
+
+    @Test
+    void testDeleteNotification_returns204() throws Exception {
+        Notification notification = new Notification();
+        notification.setId(1L);
+        when(notificationRepository.findById(1L)).thenReturn(Optional.of(notification));
+        doNothing().when(notificationRepository).delete(notification);
+
+        mockMvc.perform(delete("/notifications/1"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void testDeleteNotification_notFound_returns404() throws Exception {
+        when(notificationRepository.findById(999L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(delete("/notifications/999"))
+                .andExpect(status().isNotFound());
     }
 }

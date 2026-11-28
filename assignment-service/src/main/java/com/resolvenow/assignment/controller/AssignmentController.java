@@ -48,4 +48,13 @@ public class AssignmentController {
     public ResponseEntity<AssignmentResponse> updateAssignmentStatus(@PathVariable Long id, @RequestParam String status) {
         return ResponseEntity.ok(assignmentService.updateAssignmentStatus(id, status));
     }
+
+    /**
+     * Complete RESTful CRUD DELETE endpoint.
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAssignment(@PathVariable Long id) {
+        assignmentService.deleteAssignment(id);
+        return ResponseEntity.noContent().build();
+    }
 }

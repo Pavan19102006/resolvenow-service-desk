@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -81,5 +82,24 @@ class AssignmentControllerTest {
         mockMvc.perform(get("/assignments/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.department").value("TECHNICAL"));
+    }
+
+    @Test
+    void deleteAssignment_ShouldReturn204() throws Exception {
+        Assignment assignment = new Assignment();
+        assignment.setId(1L);
+        when(assignmentRepository.findById(1L)).thenReturn(Optional.of(assignment));
+        doNothing().when(assignmentRepository).delete(assignment);
+
+        mockMvc.perform(delete("/assignments/1"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deleteAssignment_NotFound_ShouldReturn404() throws Exception {
+        when(assignmentRepository.findById(999L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(delete("/assignments/999"))
+                .andExpect(status().isNotFound());
     }
 }
