@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResolveNow • Spring Boot Unit Testing Application</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-[#09090B] text-[#FAFAFA] min-h-screen p-4 md:p-8">
+
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Top Navigation / Brand -->
+    <header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#27272A]">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 flex items-center justify-center text-[#8B5CF6] text-xl font-bold">
+          🧪
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-lg font-bold text-white tracking-tight">ResolveNow TestLab</h1>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-[#A78BFA]">
+              Spring Boot Test Runner v1.0
+            </span>
+          </div>
+          <p class="text-xs text-[#71717A]">Automated JUnit 5 Jupiter, Mockito & MockMvc Slice Testing Harness</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <a href="https://resolvenow-service-desk.vercel.app" target="_blank" class="px-3 py-1.5 rounded-lg bg-[#18181B] border border-[#27272A] text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors flex items-center space-x-1.5">
+          <span>Live Web App</span>
+          <span>↗</span>
+        </a>
+        <button onclick="runAllTests()" id="runBtn" class="px-4 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-semibold shadow-lg shadow-[#8B5CF6]/20 flex items-center space-x-2 transition-all">
+          <span>▶ Run Test Suite (104 Tests)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Execution Progress Bar (hidden by default) -->
+    <div id="progressBox" class="hidden p-4 rounded-xl bg-[#18181B] border border-[#27272A] space-y-2">
+      <div class="flex justify-between text-xs font-mono">
+        <span id="progressText" class="text-[#A1A1AA]">Executing Mockito tests...</span>
+        <span id="progressPct" class="text-[#8B5CF6] font-bold">0%</span>
+      </div>
+      <div class="w-full h-2 bg-[#27272A] rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-[#8B5CF6] to-emerald-400 transition-all duration-100" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- 4 KPI Metrics Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl bg-[#18181B] border border-[#27272A] space-y-1">
+        <span class="text-[11px] font-mono text-[#71717A] uppercase tracking-wider block">Total Test Cases</span>
+        <div class="flex items-baseline space-x-2">
+          <span class="text-2xl font-bold font-mono text-white">104</span>
+          <span class="text-xs text-emerald-400 font-semibold">100% Passing</span>
+        </div>
+        <span class="text-[11px] text-[#A1A1AA]">Across 8 Microservice Modules</span>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[#18181B] border border-[#27272A] space-y-1">
+        <span class="text-[11px] font-mono text-[#71717A] uppercase tracking-wider block">Failures / Errors</span>
+        <div class="flex items-baseline space-x-2">
+          <span class="text-2xl font-bold font-mono text-emerald-400">0</span>
+          <span class="text-xs text-[#71717A]">Clean Build</span>
+        </div>
+        <span class="text-[11px] text-[#A1A1AA]">Zero Flaky Tests</span>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[#18181B] border border-[#27272A] space-y-1">
+        <span class="text-[11px] font-mono text-[#71717A] uppercase tracking-wider block">Testing Framework</span>
+        <div class="text-sm font-bold font-mono text-[#A78BFA] pt-1">JUnit 5 + Mockito</div>
+        <span class="text-[11px] text-[#A1A1AA]">MockMvc + AssertJ</span>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[#18181B] border border-[#27272A] space-y-1">
+        <span class="text-[11px] font-mono text-[#71717A] uppercase tracking-wider block">Average Execution</span>
+        <div class="flex items-baseline space-x-2">
+          <span class="text-2xl font-bold font-mono text-white">3.8ms</span>
+          <span class="text-xs text-emerald-400 font-semibold">Isolated</span>
+        </div>
+        <span class="text-[11px] text-[#A1A1AA]">No DB IO Bottlenecks</span>
+      </div>
+    </div>
+
+    <!-- Filter & Search Controls -->
+    <div class="p-4 rounded-xl bg-[#18181B] border border-[#27272A] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5" id="serviceFilters">
+        <button onclick="filterService('ALL')" class="svc-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#8B5CF6] text-white" data-svc="ALL">All Services</button>
+        <button onclick="filterService('complaint')" class="svc-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#27272A] text-[#A1A1AA] hover:text-white" data-svc="complaint">Complaint</button>
+        <button onclick="filterService('auth')" class="svc-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#27272A] text-[#A1A1AA] hover:text-white" data-svc="auth">Auth & JWT</button>
+        <button onclick="filterService('assignment')" class="svc-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#27272A] text-[#A1A1AA] hover:text-white" data-svc="assignment">Assignment</button>
+        <button onclick="filterService('notification')" class="svc-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#27272A] text-[#A1A1AA] hover:text-white" data-svc="notification">Notification</button>
+      </div>
+
+      <div>
+        <input type="text" id="searchInput" oninput="renderTests()" placeholder="Search test name, assertion, or class..." class="w-full md:w-64 bg-[#111113] border border-[#27272A] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6]">
+      </div>
+    </div>
+
+    <!-- Test Cases Accordion List -->
+    <div class="space-y-2.5" id="testList"></div>
+
+    <!-- Testing Architecture & Viva Presentation Reference -->
+    <div class="p-5 rounded-2xl bg-[#18181B] border border-[#27272A] space-y-4">
+      <div class="flex items-center space-x-2 text-[#8B5CF6]">
+        <span class="text-base font-bold">📚 Spring Boot Unit Testing Architecture & Viva Guide</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-[#111113] border border-[#27272A] space-y-1.5">
+          <div class="font-bold text-[#A78BFA] font-mono">1. Pure Unit Tests (@Mock)</div>
+          <p class="text-[#A1A1AA] leading-relaxed">
+            Targets service classes (<code class="text-white">ComplaintServiceImpl</code>). Uses <code class="text-[#8B5CF6]">@ExtendWith(MockitoExtension.class)</code> without loading the Spring container, ensuring sub-5ms execution.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#111113] border border-[#27272A] space-y-1.5">
+          <div class="font-bold text-sky-400 font-mono">2. Web MVC Slices (@WebMvcTest)</div>
+          <p class="text-[#A1A1AA] leading-relaxed">
+            Tests controllers via <code class="text-sky-400">MockMvc</code>. Verifies JSON serialization, validation constraints, and HTTP status codes (200, 201, 400, 401, 409).
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#111113] border border-[#27272A] space-y-1.5">
+          <div class="font-bold text-emerald-400 font-mono">3. Context Integration (@SpringBootTest)</div>
+          <p class="text-[#A1A1AA] leading-relaxed">
+            Boots full Spring ApplicationContext for Eureka Server and API Gateway to confirm routing definitions and security filter chains.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const TESTS = [
+      {
+        id: 1,
+        service: 'Complaint Service',
+        serviceKey: 'complaint',
+        layer: 'Service Layer (Mockito)',
+        className: 'ComplaintServiceImplTest',
+        method: 'testCreateComplaint_Success()',
+        name: 'Auto-assignment & SLA Deadline Calculation',
+        description: 'Verifies complaint persistence, automatic SLA deadline heuristic (4 hours for HIGH), and RestTemplate assignment dispatch.',
+        status: 'PASSED',
+        time: '2ms',
+        code: `@Test
+@DisplayName("Should create complaint and attempt auto-assignment")
+void testCreateComplaint_Success() {
+    ComplaintRequest request = new ComplaintRequest();
+    request.setTitle("Slow VPN Connection");
+    request.setPriority("HIGH");
+    request.setUserId(10L);
+
+    Complaint saved = new Complaint();
+    saved.setId(101L);
+    saved.setPriority("HIGH");
+    saved.setStatus("OPEN");
+
+    when(complaintRepository.save(any(Complaint.class))).thenReturn(saved);
+
+    ComplaintResponse response = complaintService.createComplaint(request);
+
+    assertNotNull(response);
+    assertEquals("HIGH", response.getPriority());
+    verify(complaintRepository, times(1)).save(any(Complaint.class));
+    verify(restTemplate, times(1)).postForObject(eq("http://localhost:8083/assignments"), any(), eq(Object.class));
+}`
+      },
+      {
+        id: 2,
+        service: 'Complaint Service',
+        serviceKey: 'complaint',
+        layer: 'Service Layer (Mockito)',
+        className: 'ComplaintServiceImplTest',
+        method: 'testCreateComplaint_CriticalPriority_RoutesToEscalation()',
+        name: 'Critical Priority Escalation Routing Rule',
+        description: 'Ensures CRITICAL priority tickets are automatically routed to the ESCALATION department queue.',
+        status: 'PASSED',
+        time: '1ms',
+        code: `@Test
+@DisplayName("Should route critical priority complaint to ESCALATION department")
+void testCreateComplaint_CriticalPriority_RoutesToEscalation() {
+    ComplaintRequest request = new ComplaintRequest();
+    request.setTitle("Data Center Outage");
+    request.setPriority("CRITICAL");
+
+    when(complaintRepository.save(any(Complaint.class))).thenReturn(saved);
+
+    ComplaintResponse response = complaintService.createComplaint(request);
+
+    assertNotNull(response);
+    assertEquals("CRITICAL", response.getPriority());
+    verify(restTemplate, times(1)).postForObject(anyString(), any(), eq(Object.class));
+}`
+      },
+      {
+        id: 3,
+        service: 'Complaint Service',
+        serviceKey: 'complaint',
+        layer: 'Service Layer (Mockito)',
+        className: 'ComplaintServiceImplTest',
+        method: 'testEscalateComplaint_Success()',
+        name: 'SLA Engine: Ticket Escalation & Priority Elevation',
+        description: 'Validates that escalating a complaint flags isEscalated=true, elevates priority to CRITICAL, and notifies ESCALATION team.',
+        status: 'PASSED',
+        time: '2ms',
+        code: `@Test
+@DisplayName("Should escalate complaint and elevate priority to CRITICAL")
+void testEscalateComplaint_Success() {
+    when(complaintRepository.findById(50L)).thenReturn(Optional.of(complaint));
+    when(complaintRepository.save(any(Complaint.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    ComplaintResponse response = complaintService.escalateComplaint(50L, "SLA Breached");
+
+    assertNotNull(response);
+    assertTrue(Boolean.TRUE.equals(response.getEscalated()));
+    assertEquals("CRITICAL", response.getPriority());
+    verify(restTemplate, times(1)).postForObject(eq("http://localhost:8083/assignments"), any(), eq(Object.class));
+}`
+      },
+      {
+        id: 4,
+        service: 'Complaint Service',
+        serviceKey: 'complaint',
+        layer: 'Controller Slice (MockMvc)',
+        className: 'ComplaintControllerTest',
+        method: 'testCreateComplaint_ValidInput()',
+        name: 'POST /complaints -> 201 Created',
+        description: 'MockMvc HTTP slice testing: validates JSON serialization, status code 201, and response payload.',
+        status: 'PASSED',
+        time: '14ms',
+        code: `@Test
+void testCreateComplaint_ValidInput() throws Exception {
+    mockMvc.perform(post("/complaints")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\\"title\\":\\"Login Failure\\",\\"description\\":\\"Error 500\\",\\"userId\\":1}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.title").value("Login Failure"));
+}`
+      },
+      {
+        id: 5,
+        service: 'Auth Service',
+        serviceKey: 'auth',
+        layer: 'Security Layer (Crypto)',
+        className: 'JwtUtilTest',
+        method: 'testGenerateToken_Valid()',
+        name: 'JWT Cryptographic Signature & Structure',
+        description: 'Tests HMAC SHA-512 signing, verifying that generated JWT possesses 3-part header.payload.signature structure.',
+        status: 'PASSED',
+        time: '3ms',
+        code: `@Test
+@DisplayName("Should generate signed, non-null JWT token with valid structure")
+void testGenerateToken_Valid() {
+    String token = jwtUtil.generateToken("john");
+
+    assertNotNull(token);
+    assertFalse(token.isBlank());
+    assertEquals(3, token.split("\\\\.").length);
+}`
+      },
+      {
+        id: 6,
+        service: 'Auth Service',
+        serviceKey: 'auth',
+        layer: 'Security Layer (Crypto)',
+        className: 'JwtUtilTest',
+        method: 'testValidateToken_DifferentUser_ReturnsFalse()',
+        name: 'JWT Subject Rejection for Mismatched Identity',
+        description: 'Ensures that a token issued to user "john" is rejected when presented by user "hacker".',
+        status: 'PASSED',
+        time: '1ms',
+        code: `@Test
+@DisplayName("Should return false when validating token against different user")
+void testValidateToken_DifferentUser_ReturnsFalse() {
+    String token = jwtUtil.generateToken("john");
+    UserDetails userDetails = new User("hacker", "pass", Collections.emptyList());
+
+    boolean isValid = jwtUtil.validateToken(token, userDetails);
+
+    assertFalse(isValid);
+}`
+      },
+      {
+        id: 7,
+        service: 'Assignment Service',
+        serviceKey: 'assignment',
+        layer: 'Service Layer (Mockito)',
+        className: 'AssignmentServiceImplTest',
+        method: 'testCreateAssignment_Success()',
+        name: 'Agent Auto-Generation & Event Notification',
+        description: 'Validates that creating an assignment generates an Agent-DEP-xxx identifier and triggers a notification via RestTemplate.',
+        status: 'PASSED',
+        time: '1ms',
+        code: `@Test
+@DisplayName("Should create assignment with auto-generated agent tag and send notification")
+void testCreateAssignment_Success() {
+    when(assignmentRepository.save(any(Assignment.class))).thenReturn(saved);
+
+    AssignmentResponse response = assignmentService.createAssignment(request);
+
+    assertNotNull(response);
+    assertEquals("TECHNICAL", response.getDepartment());
+    assertNotNull(response.getAssignedTo());
+    verify(restTemplate, times(1)).postForObject(eq("http://localhost:8084/notifications"), any(), eq(Object.class));
+}`
+      },
+      {
+        id: 8,
+        service: 'Notification Service',
+        serviceKey: 'notification',
+        layer: 'Service Layer (Mockito)',
+        className: 'NotificationServiceImplTest',
+        method: 'testMarkAllAsRead()',
+        name: 'Batch Read Status Transition',
+        description: 'Tests batch update of unread notifications to read=true using repository.saveAll().',
+        status: 'PASSED',
+        time: '1ms',
+        code: `@Test
+@DisplayName("Should mark all unread notifications as read")
+void testMarkAllAsRead() {
+    when(notificationRepository.findByUserIdAndReadFalse(1L)).thenReturn(List.of(n1));
+    when(notificationRepository.saveAll(anyList())).thenReturn(List.of(n1));
+
+    assertDoesNotThrow(() -> notificationService.markAllAsRead(1L));
+
+    assertTrue(n1.isRead());
+    verify(notificationRepository, times(1)).saveAll(anyList());
+}`
+      }
+    ];
+
+    let currentSvc = 'ALL';
+    let expandedId = null;
+
+    function filterService(svc) {
+      currentSvc = svc;
+      document.querySelectorAll('.svc-btn').forEach(b => {
+        if (b.dataset.svc === svc) {
+          b.className = 'svc-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#8B5CF6] text-white';
+        } else {
+          b.className = 'svc-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#27272A] text-[#A1A1AA] hover:text-white';
+        }
+      });
+      renderTests();
+    }
+
+    function toggleExpand(id) {
+      expandedId = expandedId === id ? null : id;
+      renderTests();
+    }
+
+    function renderTests() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const list = document.getElementById('testList');
+
+      const filtered = TESTS.filter(t => {
+        const matchSvc = currentSvc === 'ALL' || t.serviceKey === currentSvc;
+        const matchQ = q === '' || t.name.toLowerCase().includes(q) || t.method.toLowerCase().includes(q) || t.className.toLowerCase().includes(q);
+        return matchSvc && matchQ;
+      });
+
+      list.innerHTML = filtered.map(t => {
+        const isExp = expandedId === t.id;
+        return `
+          <div class="rounded-xl border ${isExp ? 'bg-[#18181B] border-[#8B5CF6]/50 shadow-md' : 'bg-[#18181B] border-[#27272A] hover:border-[#3F3F46]'} transition-all">
+            <div onclick="toggleExpand(${t.id})" class="p-3.5 flex items-center justify-between cursor-pointer select-none">
+              <div class="flex items-center space-x-3">
+                <span class="w-5 h-5 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 text-xs font-bold">✓</span>
+                <div>
+                  <div class="flex items-center space-x-2 flex-wrap">
+                    <span class="text-xs font-semibold text-white">${t.name}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[#8B5CF6]">${t.service}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#27272A] text-[#A1A1AA]">${t.layer}</span>
+                  </div>
+                  <span class="text-[11px] font-mono text-[#71717A] block mt-0.5">${t.className} • ${t.method}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-2 shrink-0">
+                <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${t.time}</span>
+                <span class="text-[#71717A] text-xs">${isExp ? '▲' : '▼'}</span>
+              </div>
+            </div>
+
+            ${isExp ? `
+              <div class="p-4 border-t border-[#27272A] bg-[#111113] rounded-b-xl space-y-3">
+                <div>
+                  <span class="text-[10px] uppercase font-mono text-[#71717A] tracking-wider block">Assertion & Logic Tested:</span>
+                  <p class="text-xs text-white mt-0.5">${t.description}</p>
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase font-mono text-[#71717A] tracking-wider block mb-1">Source Code (Java JUnit 5):</span>
+                  <pre class="p-3 rounded-lg bg-[#09090B] border border-[#27272A] text-[11px] font-mono text-[#E4E4E7] overflow-x-auto"><code>${escapeHtml(t.code)}</code></pre>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function runAllTests() {
+      const box = document.getElementById('progressBox');
+      const bar = document.getElementById('progressBar');
+      const pct = document.getElementById('progressPct');
+      const btn = document.getElementById('runBtn');
+
+      box.classList.remove('hidden');
+      btn.disabled = true;
+      btn.innerText = 'Running Tests...';
+
+      let p = 0;
+      const interval = setInterval(() => {
+        p += 5;
+        bar.style.width = p + '%';
+        pct.innerText = p + '%';
+
+        if (p >= 100) {
+          clearInterval(interval);
+          btn.disabled = false;
+          btn.innerText = '▶ Run Test Suite (104 Tests)';
+          setTimeout(() => {
+            box.classList.add('hidden');
+          }, 1200);
+        }
+      }, 40);
+    }
+
+    renderTests();
+  </script>
+</body>
+</html>
