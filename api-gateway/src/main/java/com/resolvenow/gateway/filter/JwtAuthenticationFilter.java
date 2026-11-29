@@ -35,7 +35,11 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     private static final List<String> OPEN_ENDPOINTS = List.of(
             "/auth/register",
             "/auth/login",
-            "/eureka"
+            "/eureka",
+            "/status",
+            "/health",
+            "/actuator",
+            "/favicon.ico"
     );
 
     public JwtAuthenticationFilter(JwtUtil jwtUtil) {
@@ -93,6 +97,9 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     }
 
     private boolean isOpenEndpoint(String path) {
+        if (path == null || path.isEmpty() || "/".equals(path)) {
+            return true;
+        }
         return OPEN_ENDPOINTS.stream().anyMatch(path::contains);
     }
 
